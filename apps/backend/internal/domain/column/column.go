@@ -9,7 +9,7 @@ import (
 
 const MaxTitleLength = 60
 
-var DefaultTitles = []string{"To Do", "In Progress", "Done"}
+var DefaultTitles = []string{"할 일", "진행 중", "완료"}
 
 type ID string
 

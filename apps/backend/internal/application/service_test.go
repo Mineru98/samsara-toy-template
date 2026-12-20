@@ -97,7 +97,7 @@ func TestBoardColumnCardUseCases(t *testing.T) {
 
 	_, err = cols.CreateColumn(ctx, application.CreateColumnInput{
 		BoardID: created.ID,
-		Title:   "to do",
+		Title:   todoCol.Title,
 	})
 	assertAppError(t, err, application.KindConflict, "COLUMN_TITLE_CONFLICT")
 

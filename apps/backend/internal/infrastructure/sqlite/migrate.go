@@ -102,8 +102,8 @@ func SeedDemoIfNeeded(ctx context.Context, db *sql.DB) error {
 		ctx,
 		`INSERT INTO boards (id, title, description, created_at, updated_at) VALUES (?, ?, ?, ?, ?)`,
 		boardID.String(),
-		"Starter Kanban Board",
-		"Sample workspace created on first startup. Edit, move, or delete any card.",
+		"제품 출시 준비",
+		"이번 분기 주요 업무와 진행 현황",
 		ts,
 		ts,
 	); err != nil {
@@ -136,26 +136,26 @@ func SeedDemoIfNeeded(ctx context.Context, db *sql.DB) error {
 	}{
 		{
 			columnIdx:   0,
-			title:       "Explore OpenAPI docs at /docs",
-			description: "Inspect Huma-generated schemas, examples, and RFC 9457 Problem Details responses.",
+			title:       "메인 화면 시안 최종 확정",
+			description: "모바일 반응형 간격과 버튼 대비를 확인한 뒤 디자인을 확정합니다.",
 			position:    0,
 		},
 		{
 			columnIdx:   0,
-			title:       "Trace domain to SQLite boundaries",
-			description: "Read internal/domain, internal/application, internal/infrastructure/sqlite, and internal/interfaces/http.",
+			title:       "출시 공지 문구 초안 작성",
+			description: "핵심 변경 사항과 안내 내용을 포함해 배포 전 공지 초안을 정리합니다.",
 			position:    1,
 		},
 		{
 			columnIdx:   1,
-			title:       "Move cards across columns",
-			description: "Use the left/right move buttons or POST /cards/{cardId}/move to verify transactional reordering.",
+			title:       "주요 기능 QA 시나리오 점검",
+			description: "보드 생성, 카드 이동, 수정 및 삭제 흐름을 단계별로 확인합니다.",
 			position:    0,
 		},
 		{
 			columnIdx:   2,
-			title:       "Initialize SQLite WAL schema",
-			description: "Automatic table creation and foreign key cascade deletes run on server boot.",
+			title:       "주간 스프린트 일정 공유",
+			description: "이번 주 마일스톤과 담당 일정을 팀 채널에 공유했습니다.",
 			position:    0,
 		},
 	}
