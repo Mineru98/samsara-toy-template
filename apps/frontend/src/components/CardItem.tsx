@@ -7,6 +7,7 @@ interface CardItemProps {
   readonly totalCardsInColumn: number;
   readonly columnIndex: number;
   readonly columns: readonly ColumnWithCards[];
+  readonly isSpotlightCard: boolean;
   readonly busy: boolean;
   readonly onUpdate: (cardId: string, input: { title: string; description: string }) => Promise<boolean>;
   readonly onMove: (cardId: string, targetColumnId: string, position?: number) => Promise<boolean>;
@@ -19,6 +20,7 @@ export function CardItem({
   totalCardsInColumn,
   columnIndex,
   columns,
+  isSpotlightCard,
   busy,
   onUpdate,
   onMove,
@@ -61,6 +63,8 @@ export function CardItem({
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
+            placeholder="카드 제목"
+            aria-label="카드 제목"
             maxLength={120}
             required
             autoFocus
@@ -69,7 +73,8 @@ export function CardItem({
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Description"
+            placeholder="설명 (선택)"
+            aria-label="카드 설명"
             maxLength={2000}
             rows={3}
             disabled={busy}
@@ -80,14 +85,14 @@ export function CardItem({
               className="btn btn--primary btn--sm"
               disabled={busy || title.trim() === ''}
             >
-              Save
+              저장
             </button>
             <button
               type="button"
               className="btn btn--ghost btn--sm"
               onClick={() => setEditing(false)}
             >
-              Cancel
+              취소
             </button>
           </div>
         </form>
@@ -96,7 +101,11 @@ export function CardItem({
   }
 
   return (
-    <article className="kanban-card" data-card-id={card.id}>
+    <article
+      className="kanban-card"
+      data-card-id={card.id}
+      data-spotlight={isSpotlightCard ? 'first-card' : undefined}
+    >
       <div className="kanban-card__top">
         <h4 className="kanban-card__title">{card.title}</h4>
         <span className="kanban-card__index">#{card.position + 1}</span>
@@ -105,13 +114,13 @@ export function CardItem({
       {card.description ? <p className="kanban-card__description">{card.description}</p> : null}
 
       <div className="kanban-card__controls">
-        <div className="btn-group" aria-label="Move card">
+        <div className="btn-group" aria-label="카드 이동">
           {prevColumn ? (
             <button
               type="button"
               className="btn btn--chip"
-              title={`Move to ${prevColumn.title}`}
-              aria-label={`Move "${card.title}" to ${prevColumn.title}`}
+              title={`${prevColumn.title} 컬럼으로 이동`}
+              aria-label={`${card.title} 카드를 ${prevColumn.title} 컬럼으로 이동`}
               disabled={busy}
               onClick={() => void onMove(card.id, prevColumn.id)}
             >
@@ -122,8 +131,8 @@ export function CardItem({
             <button
               type="button"
               className="btn btn--chip"
-              title={`Move to ${nextColumn.title}`}
-              aria-label={`Move "${card.title}" to ${nextColumn.title}`}
+              title={`${nextColumn.title} 컬럼으로 이동`}
+              aria-label={`${card.title} 카드를 ${nextColumn.title} 컬럼으로 이동`}
               disabled={busy}
               onClick={() => void onMove(card.id, nextColumn.id)}
             >
@@ -134,8 +143,8 @@ export function CardItem({
             <button
               type="button"
               className="btn btn--chip"
-              title="Move up"
-              aria-label={`Move "${card.title}" up`}
+              title="위로 이동"
+              aria-label={`${card.title} 카드 위로 이동`}
               disabled={busy}
               onClick={() => void onMove(card.id, card.columnId, cardIndex - 1)}
             >
@@ -146,8 +155,8 @@ export function CardItem({
             <button
               type="button"
               className="btn btn--chip"
-              title="Move down"
-              aria-label={`Move "${card.title}" down`}
+              title="아래로 이동"
+              aria-label={`${card.title} 카드 아래로 이동`}
               disabled={busy}
               onClick={() => void onMove(card.id, card.columnId, cardIndex + 1)}
             >
@@ -160,7 +169,7 @@ export function CardItem({
           {columns.length > 1 ? (
             <select
               className="column-select"
-              aria-label={`Column for "${card.title}"`}
+              aria-label={`${card.title} 카드 컬럼 선택`}
               value={card.columnId}
               disabled={busy}
               onChange={(e) => {
@@ -184,7 +193,7 @@ export function CardItem({
               disabled={busy}
               onClick={beginEdit}
             >
-              Edit
+              수정
             </button>
             <button
               type="button"
@@ -192,7 +201,7 @@ export function CardItem({
               disabled={busy}
               onClick={() => void onDelete(card.id)}
             >
-              Delete
+              삭제
             </button>
           </div>
         </div>

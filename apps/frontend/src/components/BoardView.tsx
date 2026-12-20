@@ -31,6 +31,7 @@ export function BoardView({
 }: BoardViewProps) {
   const [newColumnTitle, setNewColumnTitle] = useState('');
   const totalCards = board.columns.reduce((sum, col) => sum + col.cards.length, 0);
+  const firstCardId = board.columns.find((col) => col.cards.length > 0)?.cards[0]?.id;
 
   async function handleAddColumn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -51,15 +52,15 @@ export function BoardView({
           {board.description ? <p className="board-meta__desc">{board.description}</p> : null}
         </div>
         <div className="board-meta__stats">
-          <span className="stat-chip">{board.columns.length} columns</span>
-          <span className="stat-chip">{totalCards} cards</span>
+          <span className="stat-chip">컬럼 {board.columns.length}개</span>
+          <span className="stat-chip">카드 {totalCards}개</span>
           <button
             type="button"
             className="btn btn--ghost btn--sm"
             onClick={() => void onRefresh()}
             disabled={busy}
           >
-            Refresh
+            새로고침
           </button>
         </div>
       </section>
@@ -71,6 +72,8 @@ export function BoardView({
             column={column}
             columnIndex={index}
             columns={board.columns}
+            isFirstColumn={index === 0}
+            spotlightCardId={firstCardId}
             busy={busy}
             onRenameColumn={onRenameColumn}
             onReorderColumn={onReorderColumn}
@@ -82,14 +85,15 @@ export function BoardView({
           />
         ))}
 
-        <aside className="add-column-card">
+        <aside className="add-column-card" data-spotlight="add-column">
           <form className="stack-form" onSubmit={(e) => void handleAddColumn(e)}>
-            <h3>+ Add column</h3>
+            <h3>+ 컬럼 추가</h3>
             <input
               type="text"
               value={newColumnTitle}
               onChange={(e) => setNewColumnTitle(e.target.value)}
-              placeholder="e.g. In Review"
+              placeholder="예: 검토 중"
+              aria-label="새 컬럼 이름"
               maxLength={60}
               disabled={busy}
             />
@@ -98,7 +102,7 @@ export function BoardView({
               className="btn btn--secondary btn--sm"
               disabled={busy || newColumnTitle.trim() === ''}
             >
-              Add Column
+              추가
             </button>
           </form>
         </aside>

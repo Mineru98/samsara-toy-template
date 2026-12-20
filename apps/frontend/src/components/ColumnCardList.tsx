@@ -7,6 +7,8 @@ interface ColumnCardListProps {
   readonly column: ColumnWithCards;
   readonly columnIndex: number;
   readonly columns: readonly ColumnWithCards[];
+  readonly isFirstColumn: boolean;
+  readonly spotlightCardId?: string;
   readonly busy: boolean;
   readonly onRenameColumn: (columnId: string, title: string) => Promise<boolean>;
   readonly onReorderColumn: (columnId: string, position: number) => Promise<boolean>;
@@ -19,13 +21,19 @@ interface ColumnCardListProps {
 
 function accentClassForTitle(title: string): string {
   const normalized = title.trim().toLowerCase();
-  if (normalized === 'to do' || normalized === 'todo') {
+  if (normalized === '할 일' || normalized === '대기' || normalized === 'to do' || normalized === 'todo') {
     return 'kanban-column--todo';
   }
-  if (normalized === 'in progress' || normalized === 'doing') {
+  if (
+    normalized === '진행 중' ||
+    normalized === '진행중' ||
+    normalized === '작업 중' ||
+    normalized === 'in progress' ||
+    normalized === 'doing'
+  ) {
     return 'kanban-column--progress';
   }
-  if (normalized === 'done' || normalized === 'completed') {
+  if (normalized === '완료' || normalized === 'done' || normalized === 'completed') {
     return 'kanban-column--done';
   }
   return 'kanban-column--custom';
@@ -35,6 +43,8 @@ export function ColumnCardList({
   column,
   columnIndex,
   columns,
+  isFirstColumn,
+  spotlightCardId,
   busy,
   onRenameColumn,
   onReorderColumn,
@@ -61,23 +71,31 @@ export function ColumnCardList({
   return (
     <section
       className={`kanban-column ${accentClassForTitle(column.title)}`}
-      aria-label={`Column ${column.title}`}
+      aria-label={`${column.title} 컬럼`}
       data-column-id={column.id}
     >
-      <header className="kanban-column__header">
+      <header
+        className="kanban-column__header"
+        data-spotlight={isFirstColumn ? 'column-header' : undefined}
+      >
         {renaming ? (
           <form className="inline-rename" onSubmit={(e) => void handleRename(e)}>
             <input
               type="text"
               value={nextTitle}
               onChange={(e) => setNextTitle(e.target.value)}
+              aria-label="컬럼 이름"
               maxLength={60}
               required
               autoFocus
               disabled={busy}
             />
-            <button type="submit" className="btn btn--primary btn--xs" disabled={busy || !nextTitle.trim()}>
-              Save
+            <button
+              type="submit"
+              className="btn btn--primary btn--xs"
+              disabled={busy || !nextTitle.trim()}
+            >
+              저장
             </button>
             <button
               type="button"
@@ -87,7 +105,7 @@ export function ColumnCardList({
                 setRenaming(false);
               }}
             >
-              Cancel
+              취소
             </button>
           </form>
         ) : (
@@ -101,8 +119,8 @@ export function ColumnCardList({
                 <button
                   type="button"
                   className="btn-icon"
-                  title="Move column left"
-                  aria-label={`Move column "${column.title}" left`}
+                  title="왼쪽으로 이동"
+                  aria-label={`${column.title} 컬럼 왼쪽으로 이동`}
                   disabled={busy}
                   onClick={() => void onReorderColumn(column.id, columnIndex - 1)}
                 >
@@ -113,8 +131,8 @@ export function ColumnCardList({
                 <button
                   type="button"
                   className="btn-icon"
-                  title="Move column right"
-                  aria-label={`Move column "${column.title}" right`}
+                  title="오른쪽으로 이동"
+                  aria-label={`${column.title} 컬럼 오른쪽으로 이동`}
                   disabled={busy}
                   onClick={() => void onReorderColumn(column.id, columnIndex + 1)}
                 >
@@ -124,8 +142,8 @@ export function ColumnCardList({
               <button
                 type="button"
                 className="btn-icon"
-                title="Rename column"
-                aria-label={`Rename column "${column.title}"`}
+                title="이름 수정"
+                aria-label={`${column.title} 컬럼 이름 수정`}
                 disabled={busy}
                 onClick={() => {
                   setNextTitle(column.title);
@@ -137,8 +155,8 @@ export function ColumnCardList({
               <button
                 type="button"
                 className="btn-icon btn-icon--danger"
-                title="Delete column"
-                aria-label={`Delete column "${column.title}"`}
+                title="컬럼 삭제"
+                aria-label={`${column.title} 컬럼 삭제`}
                 disabled={busy}
                 onClick={() => void onDeleteColumn(column.id)}
               >
@@ -151,7 +169,7 @@ export function ColumnCardList({
 
       <div className="kanban-column__cards">
         {column.cards.length === 0 ? (
-          <p className="column-empty">No cards yet. Add a card or move one here.</p>
+          <p className="column-empty">아직 카드가 없습니다</p>
         ) : (
           column.cards.map((card, cardIndex) => (
             <CardItem
@@ -161,6 +179,7 @@ export function ColumnCardList({
               totalCardsInColumn={column.cards.length}
               columnIndex={columnIndex}
               columns={columns}
+              isSpotlightCard={card.id === spotlightCardId}
               busy={busy}
               onUpdate={onUpdateCard}
               onMove={onMoveCard}
@@ -173,6 +192,7 @@ export function ColumnCardList({
       <footer className="kanban-column__footer">
         <CreateCardForm
           columnTitle={column.title}
+          spotlightTarget={isFirstColumn ? 'add-card' : undefined}
           busy={busy}
           onCreate={(input) => onCreateCard(column.id, input)}
         />

@@ -2,11 +2,17 @@ import { useState, type FormEvent } from 'react';
 
 interface CreateCardFormProps {
   readonly columnTitle: string;
+  readonly spotlightTarget?: string;
   readonly busy: boolean;
   readonly onCreate: (input: { title: string; description: string }) => Promise<boolean>;
 }
 
-export function CreateCardForm({ columnTitle, busy, onCreate }: CreateCardFormProps) {
+export function CreateCardForm({
+  columnTitle,
+  spotlightTarget,
+  busy,
+  onCreate,
+}: CreateCardFormProps) {
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -32,10 +38,12 @@ export function CreateCardForm({ columnTitle, busy, onCreate }: CreateCardFormPr
       <button
         type="button"
         className="add-card-trigger"
+        data-spotlight={spotlightTarget}
+        aria-label={`${columnTitle} 컬럼에 카드 추가`}
         onClick={() => setOpen(true)}
         disabled={busy}
       >
-        + Add card to {columnTitle}
+        + 카드 추가
       </button>
     );
   }
@@ -46,7 +54,8 @@ export function CreateCardForm({ columnTitle, busy, onCreate }: CreateCardFormPr
         type="text"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
-        placeholder="Card title"
+        placeholder="카드 제목"
+        aria-label="카드 제목"
         maxLength={120}
         required
         autoFocus
@@ -55,7 +64,8 @@ export function CreateCardForm({ columnTitle, busy, onCreate }: CreateCardFormPr
       <textarea
         value={description}
         onChange={(e) => setDescription(e.target.value)}
-        placeholder="Description (optional)"
+        placeholder="설명 (선택)"
+        aria-label="카드 설명"
         maxLength={2000}
         rows={2}
         disabled={busy}
@@ -66,7 +76,7 @@ export function CreateCardForm({ columnTitle, busy, onCreate }: CreateCardFormPr
           className="btn btn--primary btn--sm"
           disabled={busy || title.trim() === ''}
         >
-          Add Card
+          추가
         </button>
         <button
           type="button"
@@ -77,7 +87,7 @@ export function CreateCardForm({ columnTitle, busy, onCreate }: CreateCardFormPr
             setDescription('');
           }}
         >
-          Cancel
+          취소
         </button>
       </div>
     </form>

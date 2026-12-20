@@ -1,8 +1,7 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import type { BoardDetail, BoardSummary } from '../api/types';
 
 interface BoardHeaderProps {
-  readonly apiBaseUrl: string;
   readonly boards: readonly BoardSummary[];
   readonly activeBoard: BoardDetail | null;
   readonly busy: boolean;
@@ -17,10 +16,10 @@ interface BoardHeaderProps {
     input: { title: string; description: string },
   ) => Promise<boolean>;
   readonly onDeleteBoard: (boardId: string) => Promise<boolean>;
+  readonly onOpenSpotlight?: () => void;
 }
 
 export function BoardHeader({
-  apiBaseUrl,
   boards,
   activeBoard,
   busy,
@@ -28,6 +27,7 @@ export function BoardHeader({
   onCreateBoard,
   onUpdateBoard,
   onDeleteBoard,
+  onOpenSpotlight,
 }: BoardHeaderProps) {
   const [showNewForm, setShowNewForm] = useState(false);
   const [newTitle, setNewTitle] = useState('');
@@ -37,6 +37,10 @@ export function BoardHeader({
   const [editingBoard, setEditingBoard] = useState(false);
   const [editTitle, setEditTitle] = useState('');
   const [editDescription, setEditDescription] = useState('');
+
+  useEffect(() => {
+    setEditingBoard(false);
+  }, [activeBoard?.id]);
 
   async function handleCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -55,10 +59,16 @@ export function BoardHeader({
     }
   }
 
+  function toggleNewForm() {
+    setEditingBoard(false);
+    setShowNewForm((open) => !open);
+  }
+
   function startEditBoard() {
     if (!activeBoard) {
       return;
     }
+    setShowNewForm(false);
     setEditTitle(activeBoard.title);
     setEditDescription(activeBoard.description);
     setEditingBoard(true);
@@ -78,20 +88,27 @@ export function BoardHeader({
     }
   }
 
+  function handleReplaySpotlight() {
+    setShowNewForm(false);
+    setEditingBoard(false);
+    onOpenSpotlight?.();
+  }
+
   return (
     <header className="topbar">
       <div className="topbar__row">
         <div className="brand">
           <span className="brand__mark" aria-hidden="true">
-            K
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <rect x="2" y="2.5" width="3.8" height="13" rx="1.2" fill="currentColor" />
+              <rect x="7.1" y="2.5" width="3.8" height="9.2" rx="1.2" fill="currentColor" opacity="0.88" />
+              <rect x="12.2" y="2.5" width="3.8" height="6.4" rx="1.2" fill="currentColor" opacity="0.72" />
+            </svg>
           </span>
-          <div>
-            <h1 className="brand__title">Kanban Workspace</h1>
-            <span className="brand__subtitle">Gin · Huma v2 · SQLite · React</span>
-          </div>
+          <h1 className="brand__title">워크보드</h1>
         </div>
 
-        <nav className="board-tabs" aria-label="Boards">
+        <nav className="board-tabs" aria-label="보드 목록">
           {boards.map((board) => {
             const isActive = activeBoard?.id === board.id;
             return (
@@ -110,42 +127,49 @@ export function BoardHeader({
         </nav>
 
         <div className="topbar__actions">
-          <button
-            type="button"
-            className="btn btn--primary btn--sm"
-            onClick={() => setShowNewForm((open) => !open)}
-            disabled={busy}
-          >
-            {showNewForm ? 'Close' : '+ New Board'}
-          </button>
-          {activeBoard ? (
-            <>
-              <button
-                type="button"
-                className="btn btn--ghost btn--sm"
-                onClick={startEditBoard}
-                disabled={busy}
-              >
-                Edit Board
-              </button>
-              <button
-                type="button"
-                className="btn btn--danger-ghost btn--sm"
-                onClick={() => void onDeleteBoard(activeBoard.id)}
-                disabled={busy}
-              >
-                Delete Board
-              </button>
-            </>
+          <div className="topbar__board-actions" data-spotlight="board-actions">
+            <button
+              type="button"
+              className="btn btn--primary btn--sm"
+              onClick={toggleNewForm}
+              disabled={busy}
+            >
+              {showNewForm ? '닫기' : '+ 새 보드'}
+            </button>
+            {activeBoard ? (
+              <>
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--sm"
+                  onClick={startEditBoard}
+                  disabled={busy}
+                >
+                  편집
+                </button>
+                <button
+                  type="button"
+                  className="btn btn--danger-ghost btn--sm"
+                  onClick={() => void onDeleteBoard(activeBoard.id)}
+                  disabled={busy}
+                >
+                  삭제
+                </button>
+              </>
+            ) : null}
+          </div>
+
+          {activeBoard && onOpenSpotlight ? (
+            <button
+              type="button"
+              className="btn-help"
+              onClick={handleReplaySpotlight}
+              title="사용 안내 보기"
+              aria-label="사용 안내 보기"
+              disabled={busy}
+            >
+              ?
+            </button>
           ) : null}
-          <a
-            className="btn btn--ghost btn--sm"
-            href={`${apiBaseUrl}/docs`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Swagger /docs ↗
-          </a>
         </div>
       </div>
 
@@ -155,7 +179,8 @@ export function BoardHeader({
             type="text"
             value={newTitle}
             onChange={(e) => setNewTitle(e.target.value)}
-            placeholder="New board title"
+            placeholder="새 보드 이름"
+            aria-label="새 보드 이름"
             maxLength={80}
             required
             autoFocus
@@ -165,7 +190,8 @@ export function BoardHeader({
             type="text"
             value={newDescription}
             onChange={(e) => setNewDescription(e.target.value)}
-            placeholder="Optional description"
+            placeholder="설명 (선택)"
+            aria-label="보드 설명"
             maxLength={500}
             disabled={busy}
           />
@@ -176,10 +202,14 @@ export function BoardHeader({
               onChange={(e) => setWithDefaults(e.target.checked)}
               disabled={busy}
             />
-            <span>To Do / In Progress / Done</span>
+            <span>기본 컬럼 (할 일 · 진행 중 · 완료)</span>
           </label>
-          <button type="submit" className="btn btn--primary btn--sm" disabled={busy || !newTitle.trim()}>
-            Create
+          <button
+            type="submit"
+            className="btn btn--primary btn--sm"
+            disabled={busy || !newTitle.trim()}
+          >
+            만들기
           </button>
         </form>
       ) : null}
@@ -190,7 +220,8 @@ export function BoardHeader({
             type="text"
             value={editTitle}
             onChange={(e) => setEditTitle(e.target.value)}
-            placeholder="Board title"
+            placeholder="보드 이름"
+            aria-label="보드 이름"
             maxLength={80}
             required
             autoFocus
@@ -200,19 +231,24 @@ export function BoardHeader({
             type="text"
             value={editDescription}
             onChange={(e) => setEditDescription(e.target.value)}
-            placeholder="Board description"
+            placeholder="설명 (선택)"
+            aria-label="보드 설명"
             maxLength={500}
             disabled={busy}
           />
-          <button type="submit" className="btn btn--primary btn--sm" disabled={busy || !editTitle.trim()}>
-            Save
+          <button
+            type="submit"
+            className="btn btn--primary btn--sm"
+            disabled={busy || !editTitle.trim()}
+          >
+            저장
           </button>
           <button
             type="button"
             className="btn btn--ghost btn--sm"
             onClick={() => setEditingBoard(false)}
           >
-            Cancel
+            취소
           </button>
         </form>
       ) : null}
