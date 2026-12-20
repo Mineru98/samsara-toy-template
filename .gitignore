@@ -131,3 +131,15 @@ dmypy.json
 .gjc
 .ouroboros
 .senpi
+
+# ============================================================
+# Go & SQLite (local runtime artifacts)
+# ============================================================
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+apps/backend/data/
+apps/backend/bin/
+apps/backend/server
