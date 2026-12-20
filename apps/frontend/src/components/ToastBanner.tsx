@@ -1,12 +1,8 @@
-import type { ProblemFieldError } from '../api/types';
-
 export interface ToastItem {
   readonly id: string;
   readonly tone: 'error' | 'success';
   readonly title: string;
   readonly detail: string;
-  readonly code?: string;
-  readonly fieldErrors?: readonly ProblemFieldError[];
 }
 
 interface ToastBannerProps {
@@ -20,7 +16,7 @@ export function ToastBanner({ toasts, onDismiss }: ToastBannerProps) {
   }
 
   return (
-    <aside className="toast-stack" aria-label="Notifications">
+    <aside className="toast-stack" aria-label="알림">
       {toasts.map((toast) => (
         <div
           key={toast.id}
@@ -30,28 +26,17 @@ export function ToastBanner({ toasts, onDismiss }: ToastBannerProps) {
           <div className="toast__header">
             <div className="toast__title-row">
               <strong>{toast.title}</strong>
-              {toast.code ? <span className="toast__code">{toast.code}</span> : null}
             </div>
             <button
               type="button"
               className="btn-icon"
               onClick={() => onDismiss(toast.id)}
-              aria-label="Dismiss notification"
+              aria-label="알림 닫기"
             >
               ×
             </button>
           </div>
           <p className="toast__detail">{toast.detail}</p>
-          {toast.fieldErrors && toast.fieldErrors.length > 0 ? (
-            <ul className="toast__errors">
-              {toast.fieldErrors.map((item, idx) => (
-                <li key={`${toast.id}-${idx}`}>
-                  {item.location ? <code>{item.location}</code> : null}{' '}
-                  <span>{item.message}</span>
-                </li>
-              ))}
-            </ul>
-          ) : null}
         </div>
       ))}
     </aside>

@@ -36,14 +36,9 @@ export function EmptyWorkspace({
   }
 
   return (
-    <section className="empty-workspace" aria-label="Empty workspace">
+    <section className="empty-workspace" aria-label="보드 생성">
       <div className="empty-workspace__card">
-        <span className="eyebrow">Local Workspace</span>
-        <h2>No boards in this workspace yet</h2>
-        <p className="muted">
-          Create a starter board with <strong>To Do</strong>, <strong>In Progress</strong>, and{' '}
-          <strong>Done</strong> columns, or start with a custom board below.
-        </p>
+        <h2>새 보드 시작하기</h2>
 
         <div className="empty-workspace__actions">
           <button
@@ -52,32 +47,32 @@ export function EmptyWorkspace({
             disabled={busy}
             onClick={() => void onCreateStarterBoard()}
           >
-            {busy ? 'Creating...' : 'Create Starter Board (3 Columns + Demo Cards)'}
+            {busy ? '생성 중...' : '기본 보드로 시작하기'}
           </button>
         </div>
 
         <hr className="divider" />
 
         <form className="stack-form" onSubmit={(e) => void handleSubmit(e)}>
-          <h3>Create a custom board</h3>
+          <h3>직접 만들기</h3>
           <label className="field">
-            <span>Board title</span>
+            <span>보드 이름</span>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Q1 Product Roadmap"
+              placeholder="예: 2분기 제품 로드맵"
               maxLength={80}
               required
               disabled={busy}
             />
           </label>
           <label className="field">
-            <span>Description (optional)</span>
+            <span>설명 (선택)</span>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Short summary of goals for this board"
+              placeholder="보드에 대한 간단한 메모"
               maxLength={500}
               rows={2}
               disabled={busy}
@@ -90,14 +85,14 @@ export function EmptyWorkspace({
               onChange={(e) => setWithDefaultColumns(e.target.checked)}
               disabled={busy}
             />
-            <span>Create default columns (To Do, In Progress, Done)</span>
+            <span>기본 컬럼 포함 (할 일 · 진행 중 · 완료)</span>
           </label>
           <button
             type="submit"
             className="btn btn--secondary"
             disabled={busy || title.trim() === ''}
           >
-            Create Board
+            보드 만들기
           </button>
         </form>
       </div>
